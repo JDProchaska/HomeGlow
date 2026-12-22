@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo, useRef } from 'react';
 import useDataRefresh from '../hooks/useDataRefresh.js';
 import {
   Typography,
@@ -17,7 +17,6 @@ import {
 } from '@mui/material';
 import { SettingsOutlined, WbSunnyOutlined } from '@mui/icons-material';
 import WidgetHeader, { headerIconButtonSx } from './WidgetHeader.jsx';
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../utils/apiConfig.js';
@@ -52,8 +51,7 @@ const isValidCoordinates = (candidate) => {
 // which plugins such as Weather Glance show; this widget keeps to three.
 const CORE_FORECAST_DAYS = 3;
 
-// One object for every render (see chartSeries).
-const CHART_DOT = { fill: 'var(--accent)' };
+const WeatherChart = lazy(() => import('./WeatherChart.jsx'));
 
 const WeatherWidget = ({
   refreshInterval = 0,
@@ -960,29 +958,9 @@ const WeatherWidget = ({
             </Box>
 
             <Box sx={{ flex: 1, width: '100%', minWidth: 0, minHeight: 220 }}>
-              <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={220}>
-                {chartType === 'temperature' ? (
-                  <LineChart data={chartSeries}>
-                    <XAxis dataKey="time" axisLine={false} tickLine={false} />
-                    <YAxis axisLine={false} tickLine={false} width={30} />
-                    <Tooltip />
-                    <Line
-                      type="monotone"
-                      dataKey="temperature"
-                      stroke="var(--accent)"
-                      strokeWidth={2}
-                      dot={CHART_DOT}
-                    />
-                  </LineChart>
-                ) : (
-                  <BarChart data={chartSeries}>
-                    <XAxis dataKey="time" axisLine={false} tickLine={false} />
-                    <YAxis axisLine={false} tickLine={false} width={30} />
-                    <Tooltip />
-                    <Bar dataKey="precipitation" fill="var(--accent)" />
-                  </BarChart>
-                )}
-              </ResponsiveContainer>
+              <Suspense fallback={null}>
+                <WeatherChart type={chartType} data={chartSeries} />
+              </Suspense>
             </Box>
           </Box>
         </Box>

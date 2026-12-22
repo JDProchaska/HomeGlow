@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Box } from '@mui/material';
 import AutorenewIcon from '@mui/icons-material/Autorenew';
+import { nextTickMs } from '../utils/countdownTick.js';
 
 // How the ring sits between refreshes, and how long it shows after one.
 const IDLE_OPACITY = 0.3;
@@ -38,6 +39,7 @@ const CountdownCircle = ({ refreshInterval, onRefresh, isActive = true }) => {
       return;
     }
 
+    let timeoutId = null;
     const updateProgress = () => {
       const elapsed = Date.now() - cycleStartRef.current;
       const progressPercent = (elapsed / refreshInterval) * 100;
@@ -49,17 +51,19 @@ const CountdownCircle = ({ refreshInterval, onRefresh, isActive = true }) => {
           onRefreshRef.current();
         }
         flash();
+        // Starts the next cycle: this effect runs again with a fresh clock.
         setCycleKey(prev => prev + 1);
+        return;
       }
+      timeoutId = setTimeout(updateProgress, nextTickMs(refreshInterval, elapsed));
     };
 
     // Runs immediately so a cycle that became overdue while paused fires its
     // refresh as soon as the widget is active again.
     updateProgress();
-    const intervalId = setInterval(updateProgress, 100);
 
     return () => {
-      clearInterval(intervalId);
+      clearTimeout(timeoutId);
     };
   }, [refreshInterval, cycleKey, isActive]);
 
@@ -144,7 +148,6 @@ const CountdownCircle = ({ refreshInterval, onRefresh, isActive = true }) => {
             stroke: 'var(--hg-meter-fill)',
             strokeWidth: 'var(--hg-meter-thickness)',
             strokeLinecap: 'var(--hg-meter-cap)',
-            transition: 'stroke-dashoffset 0.1s linear',
             filter: isHovered || justRefreshed ? 'drop-shadow(0 0 4px rgba(var(--accent-rgb), 0.5))' : 'none',
           }}
         />

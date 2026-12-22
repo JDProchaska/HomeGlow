@@ -14,6 +14,9 @@ const LoadingBackdrop = ({ open, message }) => {
         backgroundColor: 'var(--hg-black-30)',
       }}
       open={open}
+      // Hidden is not enough: a hidden overlay's bouncing marks and spinner
+      // keep animating, and the page behind it redraws 60 times a second.
+      unmountOnExit
     >
       <Box
         sx={{
