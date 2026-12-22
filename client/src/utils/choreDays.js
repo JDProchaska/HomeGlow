@@ -5,6 +5,7 @@
 // stores. Whether a chore was due on a date is a calendar question, so it is
 // answered from the crontab's day fields alone, with no Date in any timezone.
 
+import { cachedDateFormat } from './dateFormatCache.js';
 import { CronExpressionParser } from 'cron-parser';
 
 // Day states, as the row and the dialog draw them.
@@ -133,7 +134,7 @@ export function localDateOf(timestamp, timeZone) {
   const raw = String(timestamp);
   const created = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(raw) ? raw : `${raw.replace(' ', 'T')}Z`);
   if (Number.isNaN(created.getTime())) return null;
-  return new Intl.DateTimeFormat('en-CA', {
+  return cachedDateFormat('en-CA', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(created);
 }

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Box, Typography } from '@mui/material';
 import moment from 'moment';
-import { getEventPillPalette, getPreferredColorMode } from '../utils/colorContrast.js';
+import { getEventPillPalette } from '../utils/colorContrast.js';
 
 const MonthDayCell = ({
   day,
@@ -14,6 +14,7 @@ const MonthDayCell = ({
   pillHeight,
   displaySettings,
   eventColors,
+  colorMode,
   getMultiDayPosition,
   onSlotClick,
   onEventClick,
@@ -23,7 +24,6 @@ const MonthDayCell = ({
   const maxItemsRef = useRef(3);
   const rafRef = useRef(null);
   const [maxItems, setMaxItems] = useState(3);
-  const colorMode = getPreferredColorMode();
 
   const computeMax = useCallback(() => {
     const cellEl = cellRef.current;

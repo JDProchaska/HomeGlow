@@ -24,6 +24,7 @@ import { readGridMetrics } from '../utils/gridMetrics';
 import { frameDecoration } from '../utils/widgetFrame';
 import FrameOrnaments from './FrameOrnaments';
 import ThemeAmbience from '../themes/engine/ThemeAmbience.jsx';
+import { getTodayDateString } from '../utils/choreHelpers.js';
 import WidgetLongPressMenu from './WidgetLongPressMenu.jsx';
 import {
   BUTTON_REVEAL_MS,
@@ -110,6 +111,14 @@ const injectWidgetProps = (element, props) => {
   }
   return React.cloneElement(element, props);
 };
+
+// A widget, drawn again only when something it is given changes. The dashboard
+// renders for many reasons that are nothing to do with its widgets, such as
+// Settings opening over them, and each one used to redraw every widget.
+// `today` isn't read: it's here so a new day still reaches every widget.
+const WidgetContent = React.memo(({ content, width, height, today: _today, ...props }) => (
+  injectWidgetProps(content, { ...props, widgetSize: { width, height } })
+));
 
 const WidgetContainer = ({
   children,
@@ -1499,20 +1508,20 @@ const WidgetContainer = ({
                     flexDirection: 'column',
                   }}
                 >
-                  {injectWidgetProps(widget.content, {
-                    widgetId: widget.id,
-                    refreshNonce: refreshKeys[widget.id] || 0,
-                    isActive,
-                    activeTabId,
-                    widgetSize: {
-                      width: effectiveLayout.w,
-                      height: effectiveLayout.h,
-                    },
+                  <WidgetContent
+                    content={widget.content}
+                    widgetId={widget.id}
+                    refreshNonce={refreshKeys[widget.id] || 0}
+                    isActive={isActive}
+                    activeTabId={activeTabId}
+                    width={effectiveLayout.w}
+                    height={effectiveLayout.h}
                     // 'normal', 'half' or 'full'; the calendar shows its month
                     // view when expanded, and plugins are told.
-                    expandSize: widgetExpandSize,
-                    expandMode: expandable ? expandMethod : false,
-                  })}
+                    expandSize={widgetExpandSize}
+                    expandMode={expandable ? expandMethod : false}
+                    today={getTodayDateString()}
+                  />
                 </Box>
               </Box>
             );
