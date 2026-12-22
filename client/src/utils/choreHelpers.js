@@ -1,3 +1,4 @@
+import { cachedDateFormat } from './dateFormatCache.js';
 import { getServerTimezoneSync } from './timezone.js';
 import { scheduleFiresOn, localDateOf } from './choreDays.js';
 
@@ -209,7 +210,7 @@ export function splitStars(total, count) {
 export function getTodayDateString() {
   const tz = getServerTimezoneSync();
   const today = new Date();
-  const formatter = new Intl.DateTimeFormat('en-CA', {
+  const formatter = cachedDateFormat('en-CA', {
     timeZone: tz,
     year: 'numeric',
     month: '2-digit',
@@ -287,7 +288,7 @@ export function formatLoggedAt(createdAt, rowDate, locale = undefined) {
   const timeZone = getServerTimezoneSync();
   const time = logged.toLocaleTimeString(locale, { timeZone, hour: 'numeric', minute: '2-digit' });
 
-  const loggedDate = new Intl.DateTimeFormat('en-CA', {
+  const loggedDate = cachedDateFormat('en-CA', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
   }).format(logged);
 

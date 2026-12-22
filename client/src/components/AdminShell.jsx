@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useRef, useState } from 'react';
 import {
   Box,
   GlobalStyles,
@@ -66,6 +66,9 @@ export default function AdminShell({ location, navigate, onClose, startOnList = 
   // Where a section's header control and save buttons are drawn (AdminRows).
   const [headerSlot, setHeaderSlot] = useState(null);
   const [footerSlot, setFooterSlot] = useState(null);
+  // The frame is drawn first and the section a moment after, so a slow display
+  // answers the tap at once instead of when the whole section is ready.
+  const showSection = useDeferredValue(true, false);
 
   // Any move to a section leaves the list, including one from outside, such
   // as the hash being edited while the panel is open.
@@ -98,7 +101,7 @@ export default function AdminShell({ location, navigate, onClose, startOnList = 
     <>
       <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', px: { xs: 2, sm: 3.5 }, py: { xs: 2, sm: 3 } }}>
         <AdminSlotsContext.Provider value={{ header: headerSlot, footer: footerSlot }}>
-          {children}
+          {showSection && children}
         </AdminSlotsContext.Provider>
       </Box>
       <Box

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useContext } from 'react';
 import { Card, Typography, Box, List, ListItem, ListItemText, Dialog, DialogTitle, DialogContent, DialogActions, Button, ButtonBase, IconButton, Popover, TextField, Switch, Checkbox, FormControlLabel, Select, MenuItem, FormControl, InputLabel, Chip, Divider, CircularProgress, LinearProgress, Alert, Tooltip } from '@mui/material';
 import { ChevronLeft, ChevronRight, Add, Delete, Edit, Refresh, Remove, Sync, Schedule, CalendarMonthOutlined, ViewModuleOutlined, ViewWeekOutlined, SettingsOutlined, TodayOutlined } from '@mui/icons-material';
 import WidgetHeader, { widgetHeaderTitleSx, headerIconButtonSx } from './WidgetHeader.jsx';
@@ -20,6 +20,8 @@ import {
   normalizeIdleReturnMinutes,
 } from '../utils/calendarIdleReturn.js';
 import MonthDayCell from './MonthDayCell.jsx';
+import StableView from './StableView.jsx';
+import { ThemeContext } from '../themes/engine/ThemeContext.js';
 import ColorPickerPopover from './ColorPickerPopover.jsx';
 import EventColorPicker from './EventColorPicker.jsx';
 import { eventColorToSend } from '../utils/googleEventColors.js';
@@ -214,7 +216,10 @@ const CalendarWidget = ({
   // (utils/widgetExpand.js). Expanded, the calendar shows its month view.
   expandSize = 'normal',
 }) => {
-  const { t } = useTranslation(['calendar', 'common']);
+  const { t, i18n } = useTranslation(['calendar', 'common']);
+  // From the dashboard rather than the page's data-theme, so a change between
+  // light and dark redraws the calendar in the new colors.
+  const { mode: themeMode } = useContext(ThemeContext);
   const API_DEVICE_URL = getDeviceApiBase(API_BASE_URL);
   // On phones the week view reads best (issue #118), so it is the default
   // whenever the tab has no explicit view override. The month/week toggle
@@ -1293,7 +1298,7 @@ const CalendarWidget = ({
   };
 
 
-  const colorMode = getPreferredColorMode();
+  const colorMode = themeMode || getPreferredColorMode();
 
   if (loading) {
     return (
@@ -1429,7 +1434,11 @@ const CalendarWidget = ({
         </Box>
       )}
 
-      {viewMode === 'month' ? (
+      {/* Opening a day or the settings changes none of these, so the days are
+          left as they are. The date is here to move "today" at midnight. */}
+      <StableView
+        deps={[viewMode, currentDate, events, displaySettings, eventColors, dayOfWeekSettings, colorMode, i18n.language, moment().format('YYYY-MM-DD')]}
+        render={() => (viewMode === 'month' ? (
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           {(() => {
             const monthStart = moment(currentDate).startOf('month');
@@ -1588,6 +1597,7 @@ const CalendarWidget = ({
                     pillHeight={pillHeight}
                     displaySettings={displaySettings}
                     eventColors={eventColors}
+                    colorMode={colorMode}
                     getMultiDayPosition={getMultiDayPosition}
                     onSlotClick={handleSelectSlot}
                     onEventClick={handleSelectEvent}
@@ -1807,7 +1817,8 @@ const CalendarWidget = ({
             })}
           </Box>
         </Box>
-      )}
+        ))}
+      />
 
       <Dialog
         open={showDayModal}

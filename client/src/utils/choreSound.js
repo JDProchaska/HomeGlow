@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './apiConfig.js';
+import { cachedDateFormat } from './dateFormatCache.js';
 
 // ---- Pure, testable scheduling helpers -------------------------------------
 
@@ -13,7 +14,7 @@ export function parseDueTimeToMinutes(dueTime) {
 // Minutes since local midnight in the given IANA timezone.
 export function getMinutesSinceMidnightInTz(tz, date = new Date()) {
   try {
-    const parts = new Intl.DateTimeFormat('en-US', {
+    const parts = cachedDateFormat('en-US', {
       timeZone: tz,
       hour: '2-digit',
       minute: '2-digit',

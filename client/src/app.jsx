@@ -110,6 +110,7 @@ const loadScreenSaver = () => import('./components/ScreenSaver.jsx');
 const loadVacationScreensaver = () => import('./components/VacationScreensaver.jsx');
 
 const MAX_IDLE_WARM_IMPORTS = 3;
+const ADMIN_WARMUP_DELAY_MS = 10 * 1000;
 const WIDGETS_LOCKED_STORAGE_KEY = 'widgetsLocked';
 // The displayed theme, cached so a reload paints it before the settings load.
 const THEME_STORAGE_KEY = 'theme';
@@ -1219,6 +1220,20 @@ const App = () => {
     vacationModeSettings?.enabled,
   ]);
 
+  // Settings is the largest part of HomeGlow. Fetched once the dashboard has
+  // settled, so the first tap on it doesn't wait for the download.
+  useEffect(() => {
+    if (isMobile || shouldSkipWarmupForConnection()) return undefined;
+    let cancelIdle = null;
+    const timer = setTimeout(() => {
+      cancelIdle = scheduleIdleWarmup(() => { loadAdminPanel().catch(() => {}); });
+    }, ADMIN_WARMUP_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      cancelIdle?.();
+    };
+  }, [isMobile]);
+
   const screensaverActiveRef = useRef(false);
   const screensaverSettingsRef = useRef(screensaverSettings);
   const showAdminPanelRef = useRef(showAdminPanel);
@@ -1442,6 +1457,12 @@ const App = () => {
   const widgetsActive = useScreenActivity({
     widgetsVisible: !(screensaverActive && screensaverSettings.mode === 'photos'),
   });
+  // The same object until something in it changes: everything that reads it
+  // renders again when it does.
+  const themeContext = useMemo(
+    () => ({ theme: activeTheme, mode: displayTheme, active: widgetsActive }),
+    [activeTheme, displayTheme, widgetsActive],
+  );
 
   // The dock's mode button. On auto it shows the other theme until the next
   // sunrise or sunset; on a fixed mode it overrides this display, and switching
@@ -3150,7 +3171,7 @@ const App = () => {
 
   // Ambience runs only while someone could be looking at the widgets.
   const themed = (
-    <ThemeContext.Provider value={{ theme: activeTheme, mode: displayTheme, active: widgetsActive }}>
+    <ThemeContext.Provider value={themeContext}>
       {tree}
     </ThemeContext.Provider>
   );
