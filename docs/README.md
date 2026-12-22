@@ -36,6 +36,7 @@ stays relevant.
 - [Start Here: Your First HomeGlow](guides/first-time-setup.md) — beginner setup guide (hardware, install, first fifteen minutes, calendars).
 - [Getting Started (Local Dev)](guides/getting-started.md)
 - [Deployment](guides/deployment.md) — Docker Compose, Portainer, Proxmox LXC, and updating.
+- [Raspberry Pi as a Display](guides/raspberry-pi-display.md) — kiosk launch line, checking graphics acceleration, and the lightest settings.
 - [Demo Mode](guides/demo-mode.md) — run a public, self-resetting showcase instance with sample data.
 - [Google Integration](guides/google-integration.md) — connect Google Calendar and Google Photos: OAuth client, redirect URI, which APIs to enable, and what verification does and does not mean.
 - [Control Limits](guides/control-limits.md) — choose which parent controls each display offers, so a wall screen isn't a control panel.
