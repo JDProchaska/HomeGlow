@@ -19,6 +19,7 @@ import {
   isSameLocalCalendarDay,
   normalizeIdleReturnMinutes,
 } from '../utils/calendarIdleReturn.js';
+import { watchDay } from '../utils/dayWatch.js';
 import MonthDayCell from './MonthDayCell.jsx';
 import StableView from './StableView.jsx';
 import { ThemeContext } from '../themes/engine/ThemeContext.js';
@@ -248,6 +249,13 @@ const CalendarWidget = ({
   }, [isExpanded]);
   const viewMode = isExpanded ? expandedViewMode : tabViewMode;
   const [currentDate, setCurrentDate] = useState(new Date());
+  // At midnight "today" moves on by itself. A calendar showing today goes with
+  // it; one someone has moved to another date stays there.
+  const [, setToday] = useState(null);
+  useEffect(() => watchDay((now, before) => {
+    setToday(now);
+    setCurrentDate((shown) => (isSameLocalCalendarDay(shown, before) ? now : shown));
+  }), []);
   const [eventColors, setEventColors] = useState({ ...DEFAULT_CALENDAR_EVENT_COLORS });
   // Idle auto-return: 0 means DISABLED, not "return instantly".
   // The raw input string lets the settings field accept an empty box and
