@@ -160,5 +160,15 @@
     "amount": "{{amount}} {{pointsIcon}}",
     "gain": "+{{amount}} {{pointsIcon}}",
     "icon": "{{pointsIcon}}"
+  },
+  "keyboard": {
+    "label": "Teclado en pantalla",
+    "backspace": "Borrar",
+    "enter": "Intro",
+    "shift": "Mayúsculas",
+    "hide": "Ocultar el teclado",
+    "symbols": "Símbolos",
+    "letters": "Letras",
+    "space": "Espacio"
   }
 }

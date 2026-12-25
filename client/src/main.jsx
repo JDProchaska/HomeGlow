@@ -8,6 +8,7 @@ import { API_BASE_URL } from './utils/apiConfig.js';
 import { applyHouseholdPoints, POINTS_NAME_SETTING, POINTS_ICON_SETTING } from './utils/points.js';
 import { installStaleBuildReload } from './utils/staleBuild.js';
 import { initDisplayDim } from './utils/displayDim.js';
+import { initOnScreenKeyboard } from './utils/onScreenKeyboard.js';
 
 // A display open across an update reloads into the new build the first time
 // it fails to load a part the update removed.
@@ -18,6 +19,10 @@ installStaleBuildReload(window, { base: import.meta.env.BASE_URL });
 // kiosk URL parameters (?dim=0.6 etc.) still override per-field for this
 // session. See utils/displayDim.js.
 initDisplayDim();
+
+// A keyboard for touch displays that can't show their own over a full-screen
+// browser, such as a Raspberry Pi.
+initOnScreenKeyboard();
 
 // The household settings the first render needs: the default language, and
 // what chore points are called (so a renamed currency doesn't flash the

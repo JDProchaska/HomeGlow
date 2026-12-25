@@ -21,6 +21,16 @@ Leave it out if you want the motion.
 Close any Chromium that is already open first. A second one joins the first and
 ignores these options.
 
+## Typing on the touchscreen
+
+Raspberry Pi OS's own on-screen keyboard can open behind a full-screen browser,
+so HomeGlow brings one. It appears when you tap a text field, and the down arrow puts it
+away. Typing on a USB or Bluetooth keyboard puts it away too.
+
+If two keyboards appear, turn one off: HomeGlow's under **Admin Panel → Displays
+→ This Display → Touch**, or the Pi's in its Control Centre. HomeGlow's can't
+type into text fields inside plugins.
+
 ## Check that the graphics chip is in use
 
 Open `chrome://gpu` in Chromium on the Pi. **Compositing** and

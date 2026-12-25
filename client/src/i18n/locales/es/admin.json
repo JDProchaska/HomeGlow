@@ -1248,5 +1248,12 @@
     "seconds_other": "{{count}} segundos",
     "whenIsNot": "Cuando {{name}} no está {{state}}",
     "whenIs": "Cuando {{name}} está {{state}}"
+  },
+  "onScreenKeyboard": {
+    "label": "Teclado en pantalla",
+    "help": "El teclado propio de HomeGlow, que también funciona a pantalla completa. En automático aparece en Raspberry Pi y otras pantallas con Linux al tocar un campo de texto. No cubre los campos de texto de los plugins. Se aplica al momento.",
+    "auto": "Automático",
+    "on": "Activado",
+    "off": "Desactivado"
   }
 }
