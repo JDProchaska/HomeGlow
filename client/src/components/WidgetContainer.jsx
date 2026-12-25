@@ -20,7 +20,7 @@ import { shouldAcceptLayoutChange, reconcileLayoutWithLive } from '../utils/layo
 import { buildLayout, savedSourcesById } from '../utils/gridPlacement';
 import { resizeButtonMetrics, widgetPixelSize } from '../utils/resizeButtons.js';
 import { createContainerWidthWatcher, gridColsForWidth } from '../utils/containerWidth.js';
-import { readGridMetrics } from '../utils/gridMetrics';
+import { DOCK_CLEARANCE, GRID_PAGE_PADDING, fitGridMetrics, layoutRows, readGridMetrics } from '../utils/gridMetrics';
 import { frameDecoration } from '../utils/widgetFrame';
 import FrameOrnaments from './FrameOrnaments';
 import ThemeAmbience from '../themes/engine/ThemeAmbience.jsx';
@@ -77,6 +77,9 @@ const readViewport = () => ({
   width: document.documentElement.clientWidth || window.innerWidth,
   height: window.innerHeight,
 });
+
+// The height a page can fill without scrolling.
+const readWindowHeight = () => document.documentElement.clientHeight || window.innerHeight;
 
 // Expanding and putting back are animated: the widget's box moves and
 // resizes between its place on the grid and the top half or the whole page
@@ -153,13 +156,19 @@ const WidgetContainer = ({
   // landing on the right row/column instead of undershooting by the scale
   // factor. 1 (the library default) when not mirroring.
   gridTransformScale = 1,
+  // Height in px of the screen this grid is shown on. Mirror mode passes the
+  // target's; null means this window.
+  screenHeight = null,
+  // Px already taken above the grid (the demo banner).
+  topInset = 0,
 }) => {
   const { t } = useTranslation('common');
   const API_DEVICE_URL = getDeviceApiBase(API_BASE_URL);
   const [containerWidth, setContainerWidth] = useState(1200);
   const [gridCols, setGridCols] = useState(12);
   // The theme's gap between widgets, read once from --hg-grid-gap.
-  const [gridMetrics] = useState(readGridMetrics);
+  const [themeGridMetrics] = useState(readGridMetrics);
+  const [windowHeight, setWindowHeight] = useState(readWindowHeight);
   const [selectedWidget, setSelectedWidget] = useState(null);
   const [layout, setLayout] = useState([]);
   const [isLockTransitioning, setIsLockTransitioning] = useState(false);
@@ -288,6 +297,13 @@ const WidgetContainer = ({
       },
     });
     return () => watcher.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const update = () => setWindowHeight(readWindowHeight());
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
   }, []);
 
   useEffect(() => {
@@ -969,6 +985,16 @@ const WidgetContainer = ({
     return built.map((item) => layout.find((l) => l.i === item.i) || item);
   }, [widgets, layout, gridCols, locked, activeTab]);
 
+  // Rows get a little shorter when that is all it takes to show the whole tab
+  // without scrolling. Drawing only: saved positions stay in rows.
+  const gridMetrics = useMemo(
+    () => fitGridMetrics(themeGridMetrics, {
+      rows: layoutRows(gridLayout),
+      height: (screenHeight || windowHeight) - topInset,
+    }),
+    [themeGridMetrics, gridLayout, screenHeight, windowHeight, topInset]
+  );
+
   // ---- Long press in Move/Resize: the widget's menu ----
   // Held this long without moving opens it; once it's open, moving further
   // than MENU_DRAG_AWAY means a drag after all, and the menu gets out of the way.
@@ -1071,10 +1097,14 @@ const WidgetContainer = ({
   return (
     <Box
       ref={containerRef}
+      data-row-pitch={gridMetrics.rowHeight + gridMetrics.gap}
       sx={{
         width: '100%',
-        minHeight: '100vh',
-        padding: 2,
+        // Exactly the screen, dock clearance included, so a tab whose widgets
+        // fit has nothing to scroll.
+        minHeight: `calc(${screenHeight ? `${screenHeight}px` : '100vh'} - ${topInset}px - var(--pixel-shift-room, 0px))`,
+        padding: `${GRID_PAGE_PADDING}px`,
+        paddingBottom: `${DOCK_CLEARANCE}px`,
         position: 'relative',
         backgroundColor: 'var(--background)',
         // A theme's page image (Classic: none), pinned like the body's.
