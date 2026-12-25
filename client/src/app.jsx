@@ -2737,7 +2737,7 @@ const App = () => {
 
   const tree = (
     <>
-      <Box sx={{ width: '100%', minHeight: '100vh', position: 'relative', pb: '80px', ...(demoStatus.demo ? { pt: { xs: '84px', sm: '44px' } } : {}) }}>
+      <Box sx={{ width: '100%', minHeight: 'calc(100vh - var(--pixel-shift-room, 0px))', position: 'relative', ...(demoStatus.demo ? { pt: { xs: '84px', sm: '44px' } } : {}) }}>
         {/* The theme's scene. The widget grid and the phone layout each
             draw it over their own page background; a tab with no widgets
             mounts neither, so it is drawn here instead. */}
@@ -2954,6 +2954,7 @@ const App = () => {
             onWidgetDragStop={handleWidgetDragStop}
             widgetMenu={widgetMenu}
             onLayoutsSaved={applySavedLayouts}
+            topInset={demoStatus.demo ? 44 : 0}
           />
           </Box>
         )}

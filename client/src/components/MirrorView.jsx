@@ -190,6 +190,7 @@ const MirrorView = ({
             expandSettings={expandSettings}
             onExpandedSizeChange={onExpandedSizeChange}
             gridTransformScale={scale}
+            screenHeight={viewport?.height || MIRROR_FALLBACK_VIEWPORT.height}
           />
         </Box>
       </Box>

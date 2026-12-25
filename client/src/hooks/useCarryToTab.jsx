@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Box, Typography } from '@mui/material';
 import { ChevronLeft, ChevronRight } from '@mui/icons-material';
 import { TabIcon } from '../components/TabBar.jsx';
-import { readGridMetrics } from '../utils/gridMetrics.js';
+import { GRID_PITCH, readGridMetrics } from '../utils/gridMetrics.js';
 
 // Hold a dragged widget over a tab in the dock this long and that tab opens
 // with the widget still in hand. At the side of the screen it takes longer,
@@ -22,7 +22,6 @@ export const EDGE_TRAVEL_PX = 48;
 // on it.
 const DOCK_REACH_Y = 6;
 const DOCK_REACH_X = 8;
-const PITCH_PX = 116; // utils/gridMetrics.js GRID_PITCH: a row plus its gap
 const SLIDE_MS = 280;
 
 const pointOf = (event) => {
@@ -236,11 +235,13 @@ export default function useCarryToTab({
     const s = live.current.scale || 1;
     const { gap } = readGridMetrics();
     const g = gap * s;
+    // A row plus its gap, as drawn: a tab fitted to the screen has shorter rows.
+    const pitch = Number(grid.closest('[data-row-pitch]')?.dataset.rowPitch) || GRID_PITCH;
     const colWidth = (r.width - g * 11) / 12;
     const w = Math.min(12, carry.size.w);
     const want = {
       x: Math.min(12 - w, Math.max(0, Math.round((x - carry.grab.x - r.left) / (colWidth + g)))),
-      y: Math.max(0, Math.round((y - carry.grab.y - r.top) / (PITCH_PX * s))),
+      y: Math.max(0, Math.round((y - carry.grab.y - r.top) / (pitch * s))),
       w,
       h: carry.size.h,
     };
@@ -253,9 +254,9 @@ export default function useCarryToTab({
       cell,
       rect: {
         left: r.left + cell.x * (colWidth + g),
-        top: r.top + cell.y * PITCH_PX * s,
+        top: r.top + cell.y * pitch * s,
         width: cell.w * colWidth + (cell.w - 1) * g,
-        height: cell.h * PITCH_PX * s - g,
+        height: cell.h * pitch * s - g,
       },
     };
   }, []);

@@ -121,6 +121,9 @@ function applyPixelShift() {
   // static thing on a wall display. It reads the same offset from these.
   document.documentElement?.style?.setProperty?.('--pixel-shift-x', `${x}px`);
   document.documentElement?.style?.setProperty?.('--pixel-shift-y', `${y}px`);
+  // Pages that fill the screen leave this much, so a shift down never makes
+  // them scroll.
+  document.documentElement?.style?.setProperty?.('--pixel-shift-room', '4px');
   if (root.dataset) root.dataset.pixelShift = 'on';
   if (document.body) document.body.style.overflowX = 'hidden';
 }
@@ -140,6 +143,7 @@ function resetPixelShift() {
   }
   document.documentElement?.style?.removeProperty?.('--pixel-shift-x');
   document.documentElement?.style?.removeProperty?.('--pixel-shift-y');
+  document.documentElement?.style?.removeProperty?.('--pixel-shift-room');
   if (document.body) document.body.style.overflowX = '';
 }
 
