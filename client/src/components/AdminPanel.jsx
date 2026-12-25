@@ -67,6 +67,7 @@ import {
 } from '@mui/icons-material';
 import AppearanceSettings from './AppearanceSettings';
 import DisplayDimmingSettings from './DisplayDimmingSettings';
+import OnScreenKeyboardSetting from './OnScreenKeyboardSetting';
 import HomeAssistantPanels from './HomeAssistantPanels';
 import ThemeLibrary from './ThemeLibrary';
 import axios from 'axios';
@@ -3055,6 +3056,7 @@ const AdminPanel = ({ setWidgetSettings, onPluginsChanged, onTabsChanged, onRequ
                 </AdminGroup>
 
                 <AdminGroup title={t('admin:screensaver.touchHeading')}>
+                  <OnScreenKeyboardSetting />
                   <AdminRow
                     label={t('admin:screensaver.twoFingerSwipe')}
                     hint={t('admin:screensaver.twoFingerSwipeHelp')}

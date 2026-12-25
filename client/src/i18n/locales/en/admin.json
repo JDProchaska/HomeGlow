@@ -1248,5 +1248,12 @@
     "seconds_other": "{{count}} seconds",
     "whenIsNot": "When {{name}} is not {{state}}",
     "whenIs": "When {{name}} is {{state}}"
+  },
+  "onScreenKeyboard": {
+    "label": "On-screen keyboard",
+    "help": "HomeGlow's own keyboard, which also works in full screen. Automatic shows it on Raspberry Pi and other Linux displays when you tap a text field. Text fields inside plugins aren't covered. Applies right away.",
+    "auto": "Automatic",
+    "on": "On",
+    "off": "Off"
   }
 }
