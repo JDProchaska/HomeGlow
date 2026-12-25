@@ -277,7 +277,7 @@
     "keepScreenAwakeHelp": "Si está activo, el salvapantallas impide que la pantalla se apague. Desactívalo en un quiosco de pared para que la gestión de energía del dispositivo pueda atenuar y apagar la pantalla mientras el salvapantallas esté en marcha.",
     "dockHideHeading": "Ocultar la barra en reposo",
     "dockHideLabel": "Minutos (0 = nunca)",
-    "dockHideHelp": "La barra se desvanece tras estos minutos sin tocar la pantalla, y cualquier toque, tecla o movimiento del ratón la devuelve. En los teléfonos la barra siempre se muestra.",
+    "dockHideHelp": "La barra se desvanece tras estos minutos sin tocar la pantalla, y cualquier toque, tecla o movimiento del ratón la devuelve. Mientras está oculta, los widgets crecen para ocupar su espacio. En los teléfonos la barra siempre se muestra.",
     "dockHidePreempted_one": "El salvapantallas empieza tras {{count}} minuto, antes de que la barra se oculte. Usa menos minutos para ver cómo se oculta.",
     "dockHidePreempted_other": "El salvapantallas empieza tras {{count}} minutos, antes de que la barra se oculte. Usa menos minutos para ver cómo se oculta.",
     "touchHeading": "Tacto",
