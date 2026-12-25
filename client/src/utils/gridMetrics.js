@@ -2,7 +2,7 @@
  * Row pitch in px: one row's height plus the gap below it. The same for every
  * theme gap, so a theme never moves a widget off its grid lines; a widget
  * spanning h rows is h * GRID_PITCH - gap tall, whatever the gap. Only
- * fitGridMetrics below draws a tab with a smaller one.
+ * fitGridMetrics below draws a tab with another one.
  */
 export const GRID_PITCH = 116;
 
@@ -35,6 +35,9 @@ const PIXEL_SHIFT_ROOM = 4;
 /** Rows are never drawn shorter than this; a taller tab scrolls instead. */
 export const MIN_FIT_PITCH = 87; // three quarters of GRID_PITCH
 
+/** Nor taller than this, when they grow into a hidden dock's space. */
+export const MAX_GROW_PITCH = 145; // five quarters of GRID_PITCH
+
 /** How many rows a layout reaches down. */
 export function layoutRows(layout = []) {
   return layout.reduce((rows, item) => Math.max(rows, item.y + item.h), 0);
@@ -45,12 +48,26 @@ export function layoutRows(layout = []) {
  * that runs a little past the bottom gets shorter rows, so all of it shows
  * above the dock without scrolling. One that fits, or that would need rows
  * under MIN_FIT_PITCH, keeps the normal metrics.
+ *
+ * With `dockHidden`, rows grow toward the bottom of the screen, up to
+ * MAX_GROW_PITCH. A tab that scrolls is left alone, so its size and scroll
+ * position don't change by themselves.
+ *
+ * `clearance` is the px to keep free below the grid.
  */
-export function fitGridMetrics(metrics, { rows, height }) {
+export function fitGridMetrics(metrics, { rows, height, dockHidden = false }) {
   const { gap, rowHeight } = metrics;
-  if (!(rows > 0) || !(height > 0)) return metrics;
-  const room = height - GRID_PAGE_PADDING - DOCK_CLEARANCE - PIXEL_SHIFT_ROOM;
-  const pitch = Math.floor((room + gap) / rows);
-  if (pitch >= rowHeight + gap || pitch < MIN_FIT_PITCH) return metrics;
-  return { gap, rowHeight: pitch - gap };
+  const normal = { gap, rowHeight, clearance: DOCK_CLEARANCE };
+  if (!(rows > 0) || !(height > 0)) return normal;
+  const pitchFor = (clearance) => Math.floor(
+    (height - GRID_PAGE_PADDING - clearance - PIXEL_SHIFT_ROOM + gap) / rows
+  );
+  const pitch = pitchFor(DOCK_CLEARANCE);
+  if (pitch < MIN_FIT_PITCH) return normal;
+  if (dockHidden) {
+    const grown = Math.min(MAX_GROW_PITCH, pitchFor(GRID_PAGE_PADDING));
+    return { gap, rowHeight: grown - gap, clearance: GRID_PAGE_PADDING };
+  }
+  if (pitch >= rowHeight + gap) return normal;
+  return { ...normal, rowHeight: pitch - gap };
 }

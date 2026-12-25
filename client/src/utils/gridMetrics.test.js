@@ -37,7 +37,7 @@ describe('readGridMetrics', () => {
 });
 
 describe('fitGridMetrics', () => {
-  const normal = { gap: 16, rowHeight: 100 };
+  const normal = { gap: 16, rowHeight: 100, clearance: 80 };
 
   it('leaves a tab that already fits alone', () => {
     expect(fitGridMetrics(normal, { rows: 8, height: 1080 })).toEqual(normal);
@@ -59,6 +59,32 @@ describe('fitGridMetrics', () => {
   it('ignores an empty tab or an unknown height', () => {
     expect(fitGridMetrics(normal, { rows: 0, height: 1080 })).toEqual(normal);
     expect(fitGridMetrics(normal, { rows: 9, height: undefined })).toEqual(normal);
+  });
+});
+
+describe('fitGridMetrics with the dock hidden', () => {
+  const theme = { gap: 16, rowHeight: 100 };
+
+  it('grows the rows into the dock space without passing the screen', () => {
+    for (const rows of [8, 9, 11]) {
+      const shown = fitGridMetrics(theme, { rows, height: 1080 });
+      const hidden = fitGridMetrics(theme, { rows, height: 1080, dockHidden: true });
+      expect(hidden.rowHeight).toBeGreaterThan(shown.rowHeight);
+      const bottom = 16 + rows * (hidden.rowHeight + 16) - 16;
+      expect(bottom).toBeGreaterThan(1040);
+      expect(bottom + hidden.clearance).toBeLessThanOrEqual(1080);
+    }
+  });
+
+  it('grows a short tab by a quarter at most', () => {
+    expect(fitGridMetrics(theme, { rows: 3, height: 1080, dockHidden: true }).rowHeight + 16).toBe(145);
+  });
+
+  it('leaves a tab that scrolls alone', () => {
+    for (const rows of [12, 14]) {
+      expect(fitGridMetrics(theme, { rows, height: 1080, dockHidden: true }))
+        .toEqual(fitGridMetrics(theme, { rows, height: 1080 }));
+    }
   });
 });
 

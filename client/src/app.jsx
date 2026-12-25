@@ -74,6 +74,7 @@ import useDisplayModes from './hooks/useDisplayModes.js';
 import ModeBadge from './components/ModeBadge.jsx';
 import useCarryToTab, { dockTargetFrom } from './hooks/useCarryToTab.jsx';
 import useTakeovers from './hooks/useTakeovers.js';
+import useDockRoom from './hooks/useDockRoom.js';
 import TakeoverLayer from './components/TakeoverLayer.jsx';
 import i18n from 'i18next';
 import { applyHouseholdPoints, POINTS_NAME_SETTING, POINTS_ICON_SETTING } from './utils/points.js';
@@ -1281,6 +1282,12 @@ const App = () => {
   }, []);
   // How big the expanded widget is, if any (utils/widgetExpand.js).
   const [expandedWidgetSize, setExpandedWidgetSize] = useState('normal');
+  // The widgets grow into the idle-hidden dock's space (never in Move/Resize).
+  const dockRoom = useDockRoom({
+    dockHidden,
+    allowed: widgetsLocked && !mirrorTarget,
+    paused: expandedWidgetSize !== 'normal',
+  });
   const dockIdleRef = useRef(null);
 
   useEffect(() => {
@@ -2955,6 +2962,7 @@ const App = () => {
             widgetMenu={widgetMenu}
             onLayoutsSaved={applySavedLayouts}
             topInset={demoStatus.demo ? 44 : 0}
+            dockHidden={dockRoom}
           />
           </Box>
         )}

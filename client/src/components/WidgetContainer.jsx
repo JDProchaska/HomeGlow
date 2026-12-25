@@ -20,7 +20,7 @@ import { shouldAcceptLayoutChange, reconcileLayoutWithLive } from '../utils/layo
 import { buildLayout, savedSourcesById } from '../utils/gridPlacement';
 import { resizeButtonMetrics, widgetPixelSize } from '../utils/resizeButtons.js';
 import { createContainerWidthWatcher, gridColsForWidth } from '../utils/containerWidth.js';
-import { DOCK_CLEARANCE, GRID_PAGE_PADDING, fitGridMetrics, layoutRows, readGridMetrics } from '../utils/gridMetrics';
+import { GRID_PAGE_PADDING, fitGridMetrics, layoutRows, readGridMetrics } from '../utils/gridMetrics';
 import { frameDecoration } from '../utils/widgetFrame';
 import FrameOrnaments from './FrameOrnaments';
 import ThemeAmbience from '../themes/engine/ThemeAmbience.jsx';
@@ -161,6 +161,8 @@ const WidgetContainer = ({
   screenHeight = null,
   // Px already taken above the grid (the demo banner).
   topInset = 0,
+  // True while the hidden dock's space is the widgets' (hooks/useDockRoom.js).
+  dockHidden = false,
 }) => {
   const { t } = useTranslation('common');
   const API_DEVICE_URL = getDeviceApiBase(API_BASE_URL);
@@ -986,13 +988,15 @@ const WidgetContainer = ({
   }, [widgets, layout, gridCols, locked, activeTab]);
 
   // Rows get a little shorter when that is all it takes to show the whole tab
-  // without scrolling. Drawing only: saved positions stay in rows.
+  // without scrolling, and taller while the dock is hidden. Drawing only:
+  // saved positions stay in rows.
   const gridMetrics = useMemo(
     () => fitGridMetrics(themeGridMetrics, {
       rows: layoutRows(gridLayout),
       height: (screenHeight || windowHeight) - topInset,
+      dockHidden,
     }),
-    [themeGridMetrics, gridLayout, screenHeight, windowHeight, topInset]
+    [themeGridMetrics, gridLayout, screenHeight, windowHeight, topInset, dockHidden]
   );
 
   // ---- Long press in Move/Resize: the widget's menu ----
@@ -1104,7 +1108,7 @@ const WidgetContainer = ({
         // fit has nothing to scroll.
         minHeight: `calc(${screenHeight ? `${screenHeight}px` : '100vh'} - ${topInset}px - var(--pixel-shift-room, 0px))`,
         padding: `${GRID_PAGE_PADDING}px`,
-        paddingBottom: `${DOCK_CLEARANCE}px`,
+        paddingBottom: `${gridMetrics.clearance}px`,
         position: 'relative',
         backgroundColor: 'var(--background)',
         // A theme's page image (Classic: none), pinned like the body's.
