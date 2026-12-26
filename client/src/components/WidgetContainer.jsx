@@ -163,6 +163,8 @@ const WidgetContainer = ({
   topInset = 0,
   // True while the hidden dock's space is the widgets' (hooks/useDockRoom.js).
   dockHidden = false,
+  // True when the dock is drawn over the widgets instead of beside them.
+  dockOverlay = false,
 }) => {
   const { t } = useTranslation('common');
   const API_DEVICE_URL = getDeviceApiBase(API_BASE_URL);
@@ -995,8 +997,9 @@ const WidgetContainer = ({
       rows: layoutRows(gridLayout),
       height: (screenHeight || windowHeight) - topInset,
       dockHidden,
+      dockOverlay,
     }),
-    [themeGridMetrics, gridLayout, screenHeight, windowHeight, topInset, dockHidden]
+    [themeGridMetrics, gridLayout, screenHeight, windowHeight, topInset, dockHidden, dockOverlay]
   );
 
   // ---- Long press in Move/Resize: the widget's menu ----

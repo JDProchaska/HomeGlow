@@ -59,8 +59,15 @@ describe('resolveAppearance', () => {
     expect(resolved.colors).toEqual(BERRY);
     expect(resolved.source).toEqual({
       theme: 'household', mode: 'device', colors: 'household', autoDark: 'household',
-      background: 'household', cardOpacity: 'household', dimming: 'household',
+      background: 'household', cardOpacity: 'household', dimming: 'household', dockMakesRoom: 'household',
     });
+  });
+
+  it('draws the dock over the widgets until the household or a display makes room', () => {
+    expect(resolveAppearance({}, {}).dockMakesRoom).toBe(false);
+    expect(resolveAppearance({ dockMakesRoom: true }, {}).dockMakesRoom).toBe(true);
+    expect(resolveAppearance({ dockMakesRoom: true }, { dockMakesRoom: false }).dockMakesRoom).toBe(false);
+    expect(resolveAppearance({}, { dockMakesRoom: 'yes' }).source.dockMakesRoom).toBe('household');
   });
 
   it('rejects personalization values it cannot trust', () => {
