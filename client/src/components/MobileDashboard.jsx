@@ -38,7 +38,7 @@ const MobileDashboard = ({ widgets }) => {
             width: '100%',
             position: 'relative',
             borderRadius: 'var(--hg-frame-radius)',
-            padding: 'var(--hg-frame-inset)',
+            padding: widget.edgeToEdge ? 0 : 'var(--hg-frame-inset)',
             backdropFilter: 'var(--hg-frame-backdrop)',
             overflow: 'hidden',
             border: '1px solid var(--card-border)',

@@ -12,7 +12,12 @@ import {
   summarizePickerIngest,
 } from '../utils/googlePhotosPicker.js';
 
-const PhotoWidget = ({ refreshNonce = 0, isActive = true, hiddenControls = [] }) => {
+// How long the buttons stay over a photo that fills the widget after a tap.
+const CONTROLS_MS = 5000;
+
+// `fill`: the photo covers the whole widget, with the buttons over it only
+// after a tap. Otherwise it is shown whole, inside the widget's frame.
+const PhotoWidget = ({ refreshNonce = 0, isActive = true, hiddenControls = [], fill = false }) => {
   const { t } = useTranslation(['photos', 'common']);
   const [photos, setPhotos] = useState([]);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
@@ -60,6 +65,15 @@ const PhotoWidget = ({ refreshNonce = 0, isActive = true, hiddenControls = [] })
   const [photosPerView, setPhotosPerView] = useState(1);
   const [transitionType, setTransitionType] = useState('none');
   const [photoHeight, setPhotoHeight] = useState('auto');
+
+  const [controlsShown, setControlsShown] = useState(false);
+  const controlsTimerRef = useRef(null);
+  const showControls = () => {
+    setControlsShown(true);
+    clearTimeout(controlsTimerRef.current);
+    controlsTimerRef.current = setTimeout(() => setControlsShown(false), CONTROLS_MS);
+  };
+  useEffect(() => () => clearTimeout(controlsTimerRef.current), []);
 
   useEffect(() => {
     fetchPhotoSources();
@@ -432,163 +446,226 @@ const PhotoWidget = ({ refreshNonce = 0, isActive = true, hiddenControls = [] })
   };
 
   const currentPhotos = getCurrentPhotos();
+  // Without a photo to show (none yet, or an error) the framed view has the
+  // message and the settings button. A refresh keeps the photo up.
+  const filling = fill && !error && currentPhotos.length > 0;
+  const controlsVisible = controlsShown || Boolean(settingsAnchor);
+
+  const headerButtons = (
+    <>
+      <IconButton
+        onClick={handleTogglePlayback}
+        size="small"
+        sx={headerIconButtonSx}
+        aria-label={isPlaying ? t('photos:widget.pause') : t('photos:widget.play')}
+      >
+        {isPlaying ? <Pause /> : <PlayArrow />}
+      </IconButton>
+      <IconButton
+        onClick={fetchPhotos}
+        size="small"
+        disabled={loading}
+        sx={headerIconButtonSx}
+        aria-label={t('photos:widget.reload')}
+      >
+        <Refresh />
+      </IconButton>
+      {!hidePhotoSettings && (
+        <IconButton
+          onClick={handleSettingsClick}
+          size="small"
+          sx={headerIconButtonSx}
+          aria-label={t('photos:widget.openSettings')}
+        >
+          <SettingsOutlined />
+        </IconButton>
+      )}
+    </>
+  );
+
+  const photoGrid = (
+    <Box
+      key={currentPhotoIndex}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: photosPerView === 1 ? '1fr' : photosPerView === 2 ? '1fr 1fr' : '1fr 1fr 1fr',
+        gap: filling ? 0.5 : 1,
+        gridTemplateRows: '100%',
+        height: '100%',
+        animation: transitionType === 'fade' ? 'fadeIn 0.5s ease-in-out' :
+          transitionType === 'slide' ? 'slideIn 0.5s ease-in-out' : 'none',
+        '@keyframes fadeIn': {
+          '0%': {
+            opacity: 0,
+          },
+          '100%': {
+            opacity: 1,
+          }
+        },
+        '@keyframes slideIn': {
+          '0%': {
+            transform: 'translateX(100%)',
+            opacity: 0,
+          },
+          '100%': {
+            transform: 'translateX(0)',
+            opacity: 1,
+          }
+        }
+      }}
+    >
+      {currentPhotos.map((photo, index) => (
+        <Box key={`${photo.id}-${index}`} sx={{ height: '100%', overflow: 'hidden', borderRadius: filling ? 0 : 'var(--hg-radius-sm)' }}>
+          <img
+            src={`${API_BASE_URL}${photo.url}`}
+            alt={t('photos:widget.photoAlt')}
+            style={{
+              width: '100%',
+              height: '100%',
+              display: 'block',
+              objectFit: filling ? 'cover' : 'contain',
+              backgroundColor: 'var(--hg-black-05)'
+            }}
+            onError={(e) => {
+              console.error('Image load error:', e);
+              e.target.style.display = 'none';
+            }}
+          />
+        </Box>
+      ))}
+    </Box>
+  );
 
   return (
-    <Box sx={{
-      height: '100%',
-      display: 'flex',
-      flexDirection: 'column',
-      overflow: 'hidden',
-      p: 2
-    }}>
-      <WidgetHeader icon={<PhotoLibraryOutlined />} title={t('photos:widget.title')}>
-        <IconButton
-          onClick={handleTogglePlayback}
-          size="small"
-          sx={headerIconButtonSx}
-          aria-label={isPlaying ? t('photos:widget.pause') : t('photos:widget.play')}
+    <>
+      {filling ? (
+        <Box
+          onClick={showControls}
+          sx={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}
         >
-          {isPlaying ? <Pause /> : <PlayArrow />}
-        </IconButton>
-        <IconButton
-          onClick={fetchPhotos}
-          size="small"
-          disabled={loading}
-          sx={headerIconButtonSx}
-          aria-label={t('photos:widget.reload')}
-        >
-          <Refresh />
-        </IconButton>
-        {!hidePhotoSettings && (
-          <IconButton
-            onClick={handleSettingsClick}
-            size="small"
-            sx={headerIconButtonSx}
-            aria-label={t('photos:widget.openSettings')}
+          {photoGrid}
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 8,
+              right: 8,
+              maxWidth: 'calc(100% - 16px)',
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'flex-end',
+              gap: 0.5,
+              px: 0.5,
+              borderRadius: 'var(--hg-radius-md)',
+              backgroundColor: 'var(--card-bg)',
+              border: '1px solid var(--card-border)',
+              // Out of the way of taps until shown. Tabbing to them shows them.
+              opacity: controlsVisible ? 1 : 0,
+              pointerEvents: controlsVisible ? 'auto' : 'none',
+              '&:has(:focus-visible)': { opacity: 1, pointerEvents: 'auto' },
+            }}
           >
-            <SettingsOutlined />
-          </IconButton>
-        )}
-      </WidgetHeader>
-
-      {loading && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 300 }}>
-          <CircularProgress />
-        </Box>
-      )}
-
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
-
-      {!loading && !error && photos.length === 0 && (
-        <Box sx={{ textAlign: 'center', py: 4 }}>
-          <Typography sx={{ color: 'var(--text)', opacity: 0.6 }}>{t('photos:widget.noPhotos')}</Typography>
-        </Box>
-      )}
-
-      {!loading && !error && photos.length > 0 && currentPhotos.length > 0 && (
-        <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          <Box sx={{
-            position: 'relative',
-            ...(photoHeight === 'auto' ? { flex: 1, minHeight: 0 } : { height: photoHeight }),
-            overflow: 'hidden',
-            borderRadius: 'var(--hg-radius-md)',
-            mb: 2
-          }}>
-            <Box
-              key={currentPhotoIndex}
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: photosPerView === 1 ? '1fr' : photosPerView === 2 ? '1fr 1fr' : '1fr 1fr 1fr',
-                gap: 1,
-                height: '100%',
-                animation: transitionType === 'fade' ? 'fadeIn 0.5s ease-in-out' :
-                  transitionType === 'slide' ? 'slideIn 0.5s ease-in-out' : 'none',
-                '@keyframes fadeIn': {
-                  '0%': {
-                    opacity: 0,
-                  },
-                  '100%': {
-                    opacity: 1,
-                  }
-                },
-                '@keyframes slideIn': {
-                  '0%': {
-                    transform: 'translateX(100%)',
-                    opacity: 0,
-                  },
-                  '100%': {
-                    transform: 'translateX(0)',
-                    opacity: 1,
-                  }
-                }
-              }}
-            >
-              {currentPhotos.map((photo, index) => (
-                <Box key={`${photo.id}-${index}`} sx={{ height: '100%', overflow: 'hidden', borderRadius: 'var(--hg-radius-sm)' }}>
-                  <img
-                    src={`${API_BASE_URL}${photo.url}`}
-                    alt={t('photos:widget.photoAlt')}
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'contain',
-                      backgroundColor: 'var(--hg-black-05)'
-                    }}
-                    onError={(e) => {
-                      console.error('Image load error:', e);
-                      e.target.style.display = 'none';
-                    }}
-                  />
-                </Box>
-              ))}
-            </Box>
-
             {photos.length > photosPerView && (
               <>
-                <IconButton
-                  onClick={handlePrevPhoto}
-                  sx={{
-                    position: 'absolute',
-                    left: 8,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    backgroundColor: 'var(--hg-black-50)',
-                    color: 'white',
-                    '&:hover': { backgroundColor: 'var(--hg-black-70)' }
-                  }}
-                >
+                <IconButton onClick={handlePrevPhoto} size="small" sx={headerIconButtonSx} aria-label={t('photos:widget.previous')}>
                   <ChevronLeft />
                 </IconButton>
-                <IconButton
-                  onClick={handleNextPhoto}
-                  sx={{
-                    position: 'absolute',
-                    right: 8,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    backgroundColor: 'var(--hg-black-50)',
-                    color: 'white',
-                    '&:hover': { backgroundColor: 'var(--hg-black-70)' }
-                  }}
-                >
+                <Typography variant="caption" sx={{ color: 'var(--text-secondary)' }}>
+                  {currentPhotoIndex + 1} / {photos.length}
+                </Typography>
+                <IconButton onClick={handleNextPhoto} size="small" sx={headerIconButtonSx} aria-label={t('photos:widget.next')}>
                   <ChevronRight />
                 </IconButton>
               </>
             )}
+            {headerButtons}
           </Box>
+        </Box>
+      ) : (
+        <Box sx={{
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          p: 2
+        }}>
+          <WidgetHeader icon={<PhotoLibraryOutlined />} title={t('photos:widget.title')}>
+            {headerButtons}
+          </WidgetHeader>
 
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant="caption" color="text.secondary">
-              {currentPhotoIndex + 1} - {Math.min(currentPhotoIndex + photosPerView, photos.length)} / {photos.length}
-            </Typography>
-            {currentPhotos.length === 1 && (
-              <Chip
-                label={currentPhotos[0].source_name}
-                size="small"
-                variant="outlined"
-              />
-            )}
-          </Box>
+          {loading && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: 300 }}>
+              <CircularProgress />
+            </Box>
+          )}
+
+          {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+
+          {!loading && !error && photos.length === 0 && (
+            <Box sx={{ textAlign: 'center', py: 4 }}>
+              <Typography sx={{ color: 'var(--text)', opacity: 0.6 }}>{t('photos:widget.noPhotos')}</Typography>
+            </Box>
+          )}
+
+          {!loading && !error && photos.length > 0 && currentPhotos.length > 0 && (
+            <Box sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+              <Box sx={{
+                position: 'relative',
+                ...(photoHeight === 'auto' ? { flex: 1, minHeight: 0 } : { height: photoHeight }),
+                overflow: 'hidden',
+                borderRadius: 'var(--hg-radius-md)',
+                mb: 2
+              }}>
+                {photoGrid}
+
+                {photos.length > photosPerView && (
+                  <>
+                    <IconButton
+                      onClick={handlePrevPhoto}
+                      sx={{
+                        position: 'absolute',
+                        left: 8,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        backgroundColor: 'var(--hg-black-50)',
+                        color: 'white',
+                        '&:hover': { backgroundColor: 'var(--hg-black-70)' }
+                      }}
+                    >
+                      <ChevronLeft />
+                    </IconButton>
+                    <IconButton
+                      onClick={handleNextPhoto}
+                      sx={{
+                        position: 'absolute',
+                        right: 8,
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        backgroundColor: 'var(--hg-black-50)',
+                        color: 'white',
+                        '&:hover': { backgroundColor: 'var(--hg-black-70)' }
+                      }}
+                    >
+                      <ChevronRight />
+                    </IconButton>
+                  </>
+                )}
+              </Box>
+
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Typography variant="caption" color="text.secondary">
+                  {currentPhotoIndex + 1} - {Math.min(currentPhotoIndex + photosPerView, photos.length)} / {photos.length}
+                </Typography>
+                {currentPhotos.length === 1 && (
+                  <Chip
+                    label={currentPhotos[0].source_name}
+                    size="small"
+                    variant="outlined"
+                  />
+                )}
+              </Box>
+            </Box>
+          )}
         </Box>
       )}
 
@@ -646,6 +723,7 @@ const PhotoWidget = ({ refreshNonce = 0, isActive = true, hiddenControls = [] })
             <Select
               fullWidth
               size="small"
+              disabled={filling}
               value={photoHeight}
               onChange={(e) => {
                 const value = e.target.value;
@@ -660,6 +738,11 @@ const PhotoWidget = ({ refreshNonce = 0, isActive = true, hiddenControls = [] })
               <MenuItem value={450}>{t('photos:size.small')}</MenuItem>
               <MenuItem value={300}>{t('photos:size.extraSmall')}</MenuItem>
             </Select>
+            {filling && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+                {t('photos:settings.photoSizeFilled')}
+              </Typography>
+            )}
           </Box>
 
           <Box sx={{ mb: 2 }}>
@@ -1006,7 +1089,7 @@ const PhotoWidget = ({ refreshNonce = 0, isActive = true, hiddenControls = [] })
           </Button>
         </DialogActions>
       </Dialog>
-    </Box>
+    </>
   );
 };
 

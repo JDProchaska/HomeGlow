@@ -155,6 +155,8 @@
     "help": "Enable widgets to show them on the dashboard. Click to select a widget, then drag to move or resize from corners.",
     "showOnTabs": "Show on Tabs",
     "transparentBackground": "Transparent Background",
+    "photosFill": "Fill the Widget with the Photo",
+    "photosFillHelp": "The photo covers the whole widget, cropped to its shape. Tap it for the buttons. Turn off to show whole photos inside a frame.",
     "selectTabs": "Select tabs...",
     "weatherWidget": "Weather Widget",
     "saveSettings": "Save Widget Settings",

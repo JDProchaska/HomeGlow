@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeWidgetSettings, BASE_WIDGET_SETTINGS } from './widgetSettings.js';
+import { normalizeWidgetSettings, photosFillWidget, BASE_WIDGET_SETTINGS } from './widgetSettings.js';
 
 describe('normalizeWidgetSettings', () => {
   it('returns base defaults for null/undefined/non-object input', () => {
@@ -54,5 +54,14 @@ describe('normalizeWidgetSettings', () => {
     const result = normalizeWidgetSettings({ chores: { enabled: true } }, defaults);
     expect(result.chores).toEqual({ enabled: true, refreshInterval: 0 });
     expect(result.photos).toEqual({ enabled: false, refreshInterval: 0 });
+  });
+});
+
+describe('photosFillWidget', () => {
+  it('is on until a display turns it off', () => {
+    expect(photosFillWidget(undefined)).toBe(true);
+    expect(photosFillWidget({ enabled: true })).toBe(true);
+    expect(photosFillWidget({ enabled: true, fill: true })).toBe(true);
+    expect(photosFillWidget({ enabled: true, fill: false })).toBe(false);
   });
 });

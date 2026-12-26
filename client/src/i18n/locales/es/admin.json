@@ -155,6 +155,8 @@
     "help": "Activa widgets para mostrarlos en el panel. Haz clic para seleccionar uno y arrastra para moverlo o cambiar su tamaño desde las esquinas.",
     "showOnTabs": "Mostrar en las pestañas",
     "transparentBackground": "Fondo transparente",
+    "photosFill": "Llenar el widget con la foto",
+    "photosFillHelp": "La foto cubre todo el widget, recortada a su forma. Tócala para ver los botones. Desactívalo para mostrar las fotos enteras dentro de un marco.",
     "selectTabs": "Selecciona pestañas...",
     "weatherWidget": "Widget del tiempo",
     "saveSettings": "Guardar ajustes de widgets",

@@ -13,3 +13,10 @@ export const normalizeWidgetSettings = (raw, defaults = BASE_WIDGET_SETTINGS) =>
   photos: { ...defaults.photos, ...(raw?.photos || {}) },
   weather: { ...defaults.weather, ...(raw?.weather || {}) },
 });
+
+/**
+ * Whether the photo widget's pictures fill the whole widget, edge to edge
+ * (the default), rather than sitting inside its frame. Off only when a
+ * display has turned it off.
+ */
+export const photosFillWidget = (photos) => photos?.fill !== false;
