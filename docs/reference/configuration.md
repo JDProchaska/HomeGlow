@@ -116,7 +116,7 @@ Open with the gear (⚙️) icon. These persist server-side (global settings in 
 | **Dashboard → Widgets** | Enable/disable built-ins, per-widget auto-refresh interval, transparency | `devices.device_settings_json` (per device) |
 | **Dashboard → Plugins** | Upload/install/enable custom widgets; the store groups them by category | `plugins` table, per-device plugin settings |
 | **Dashboard → Tabs** | Dashboard tabs, their order and icons | `tabs` (per device) |
-| **Look** | Theme, light/dark mode, interface colors, accent, background, card opacity | `settings` (`appearance`, household) with per-device overrides in `device_settings_json` |
+| **Look** | Theme, light/dark mode, interface colors, accent, background, card opacity, whether widgets make room for the dock | `settings` (`appearance`, household) with per-device overrides in `device_settings_json` |
 | **Displays → Devices** | Name this display; list and manage the others | `devices` |
 | **Displays → Screensaver** | Screensaver for this display | `localStorage` (per display) |
 | **Displays → This Display** | Hide the dock when idle, touch gestures (two-finger swipe, block pinch zoom), expand widgets | `localStorage` (per display, saved with the screensaver's) |

@@ -277,7 +277,7 @@
     "keepScreenAwakeHelp": "Si está activo, el salvapantallas impide que la pantalla se apague. Desactívalo en un quiosco de pared para que la gestión de energía del dispositivo pueda atenuar y apagar la pantalla mientras el salvapantallas esté en marcha.",
     "dockHideHeading": "Ocultar la barra en reposo",
     "dockHideLabel": "Minutos (0 = nunca)",
-    "dockHideHelp": "La barra se desvanece tras estos minutos sin tocar la pantalla, y cualquier toque, tecla o movimiento del ratón la devuelve. Mientras está oculta, los widgets crecen para ocupar su espacio. En los teléfonos la barra siempre se muestra.",
+    "dockHideHelp": "La barra se desvanece tras estos minutos sin tocar la pantalla, y cualquier toque, tecla o movimiento del ratón la devuelve. En los teléfonos la barra siempre se muestra.",
     "dockHidePreempted_one": "El salvapantallas empieza tras {{count}} minuto, antes de que la barra se oculte. Usa menos minutos para ver cómo se oculta.",
     "dockHidePreempted_other": "El salvapantallas empieza tras {{count}} minutos, antes de que la barra se oculte. Usa menos minutos para ver cómo se oculta.",
     "touchHeading": "Tacto",
@@ -672,6 +672,11 @@
       "nightStart": "La noche empieza (hora)",
       "nightEnd": "La noche termina (hora)",
       "nightHelp": "El nivel nocturno se aplica desde la hora de inicio hasta la hora de fin (la propia hora de fin ya es diurna, y el intervalo puede cruzar la medianoche). Pon ambas horas iguales para mantener el nivel diurno todo el día."
+    },
+    "dock": {
+      "heading": "Barra",
+      "makesRoom": "Dejar espacio para la barra",
+      "makesRoomHelp": "Desactivado: la barra se dibuja sobre los widgets, que no se mueven. Activado: los widgets quedan por encima de la barra y crecen para ocupar su espacio mientras está oculta. Mover/Redimensionar siempre deja espacio."
     },
     "resolvedLocation": "Usando {{name}}",
     "locationNotFound": "No se encontró la ubicación. Prueba con una ciudad, ciudad y estado, ciudad y país, o un código postal.",

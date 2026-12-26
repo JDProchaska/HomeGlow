@@ -1282,10 +1282,14 @@ const App = () => {
   }, []);
   // How big the expanded widget is, if any (utils/widgetExpand.js).
   const [expandedWidgetSize, setExpandedWidgetSize] = useState('normal');
-  // The widgets grow into the idle-hidden dock's space (never in Move/Resize).
+  // The dock is drawn over the widgets unless this display makes room for it
+  // (Look > Appearance); then they grow into its space while it is hidden.
+  // Move/Resize always makes room, or the dock would cover the resize buttons
+  // of the widget under it.
+  const { dockMakesRoom } = appearance;
   const dockRoom = useDockRoom({
     dockHidden,
-    allowed: widgetsLocked && !mirrorTarget,
+    allowed: dockMakesRoom && widgetsLocked && !mirrorTarget,
     paused: expandedWidgetSize !== 'normal',
   });
   const dockIdleRef = useRef(null);
@@ -2963,6 +2967,7 @@ const App = () => {
             onLayoutsSaved={applySavedLayouts}
             topInset={demoStatus.demo ? 44 : 0}
             dockHidden={dockRoom}
+            dockOverlay={!dockMakesRoom && widgetsLocked}
           />
           </Box>
         )}

@@ -277,7 +277,7 @@
     "keepScreenAwakeHelp": "When on, the screensaver prevents the screen from sleeping. Turn off on a wall kiosk so the device's own power management can dim and sleep the display while the screensaver runs.",
     "dockHideHeading": "Hide the dock when idle",
     "dockHideLabel": "Minutes (0 = never)",
-    "dockHideHelp": "The dock fades out after this many minutes without a touch, and any touch, tap, key or mouse move brings it back. The widgets grow into its space while it is hidden. Phones always show the dock.",
+    "dockHideHelp": "The dock fades out after this many minutes without a touch, and any touch, tap, key or mouse move brings it back. Phones always show the dock.",
     "dockHidePreempted_one": "The screensaver starts after {{count}} minute, before the dock would hide. Use fewer minutes to see the dock hide.",
     "dockHidePreempted_other": "The screensaver starts after {{count}} minutes, before the dock would hide. Use fewer minutes to see the dock hide.",
     "touchHeading": "Touch",
@@ -672,6 +672,11 @@
       "nightStart": "Night starts (hour)",
       "nightEnd": "Night ends (hour)",
       "nightHelp": "The nighttime level applies from the start hour until the end hour (the end hour itself is daytime again, and the window may cross midnight). Set both hours the same to keep the daytime level all day."
+    },
+    "dock": {
+      "heading": "Dock",
+      "makesRoom": "Make room for the dock",
+      "makesRoomHelp": "Off: the dock is drawn over the widgets, and they stay where they are. On: the widgets sit above the dock, and grow into its space while it is hidden. Move/Resize always makes room."
     },
     "resolvedLocation": "Using {{name}}",
     "locationNotFound": "Location not found. Try a city, city and state, city and country, or ZIP code.",
