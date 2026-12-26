@@ -92,7 +92,7 @@ import { pickWeatherScene } from './utils/weatherScenes.js';
 import { ThemeContext } from './themes/engine/ThemeContext.js';
 import ThemeAmbience from './themes/engine/ThemeAmbience.jsx';
 import CelebrationHost from './components/CelebrationHost.jsx';
-import { normalizeWidgetSettings, BASE_WIDGET_SETTINGS } from './utils/widgetSettings.js';
+import { normalizeWidgetSettings, BASE_WIDGET_SETTINGS, photosFillWidget } from './utils/widgetSettings.js';
 import { buildMobileWidgetList } from './utils/mobileWidgets.js';
 import { CORE_CONTROLS, resolveHiddenControls } from './utils/displayControls.js';
 import { parseAdminHash, clearAdminHash, setAdminHash } from './utils/adminNavigation.js';
@@ -2365,6 +2365,7 @@ const App = () => {
       result.push({
         id: 'photos-widget',
         transparent: Boolean(widgetSettings.photos.transparent),
+        edgeToEdge: photosFillWidget(widgetSettings.photos),
         defaultPosition: { x: 6, y: 5 },
         defaultSize: { width: 6, height: 4 },
         minWidth: 2,
@@ -2372,7 +2373,7 @@ const App = () => {
         savedLayout: dbLayout,
         content: (
           <Suspense fallback={<WidgetLoadingFallback label="photos" />}>
-            <PhotoWidget hiddenControls={hiddenControls} />
+            <PhotoWidget hiddenControls={hiddenControls} fill={photosFillWidget(widgetSettings.photos)} />
           </Suspense>
         ),
       });
@@ -2430,6 +2431,7 @@ const App = () => {
             // A plugin whose manifest says it never expands stays that way
             // in a Stack too.
             expandable: entry?.expandable !== false,
+            edgeToEdge: Boolean(entry?.edgeToEdge),
           };
         })
         .filter((item) => item.content);
@@ -2437,6 +2439,8 @@ const App = () => {
       result.push({
         id: `stack-${stack.id}`,
         transparent: false,
+        // The Stack keeps the frame's padding on its other widgets.
+        edgeToEdge: items.some((item) => item.edgeToEdge),
         defaultPosition: { x: 0, y: 0 },
         defaultSize: { width: 12, height: 4 },
         minWidth: 2,

@@ -121,7 +121,7 @@ import useIsMobile from '../hooks/useIsMobile.js';
 import { useAdminPinPrompt } from '../hooks/useAdminPinPrompt.js';
 import { permissionsOf, pendingPermissions, withPermission } from '../utils/pluginPermissions.js';
 import { isHiddenInStack, syncWidgetAssignments } from '../utils/assignmentSync.js';
-import { normalizeWidgetSettings as normalizeSharedWidgetSettings } from '../utils/widgetSettings.js';
+import { normalizeWidgetSettings as normalizeSharedWidgetSettings, photosFillWidget } from '../utils/widgetSettings.js';
 import { stackableTableSx } from '../utils/responsiveTable.js';
 import {
   SCREENSAVER_SETTINGS_STORAGE_KEY,
@@ -1574,6 +1574,10 @@ const AdminPanel = ({ setWidgetSettings, onPluginsChanged, onTabsChanged, onRequ
     }));
   };
 
+  const handlePhotosFillChange = (fill) => {
+    setLocalWidgetSettings(prev => ({ ...prev, photos: { ...prev.photos, fill } }));
+  };
+
   const handleRefreshIntervalChange = (widget, interval) => {
     setLocalWidgetSettings(prev => ({
       ...prev,
@@ -2204,6 +2208,19 @@ const AdminPanel = ({ setWidgetSettings, onPluginsChanged, onTabsChanged, onRequ
                           />
                         )}
                       />
+                      {widget === 'photos' && (
+                        <AdminRow
+                          label={t('admin:widgets.photosFill')}
+                          hint={t('admin:widgets.photosFillHelp')}
+                          control={(
+                            <Switch
+                              checked={photosFillWidget(config)}
+                              onChange={(e) => handlePhotosFillChange(e.target.checked)}
+                              slotProps={{ input: { 'aria-label': t('admin:widgets.photosFill') } }}
+                            />
+                          )}
+                        />
+                      )}
                       <AdminRow
                         label="Auto-Refresh Interval"
                         fill

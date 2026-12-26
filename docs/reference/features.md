@@ -554,6 +554,11 @@ Three source types feed one photo widget:
 - **HomeGlow uploads** — images uploaded directly (including from a phone via the
   `/photos` page), stored in `homeglow_photos` + `server/uploads/`.
 
+The photo fills the whole widget, cropped to its shape, and a tap shows the
+buttons over it for a few seconds. To show whole photos inside a frame instead,
+turn off **Fill the Widget with the Photo** under **Dashboard → Widgets**; like
+the widget's other settings there, it is per display.
+
 **Code:** `PhotoWidget.jsx`, `pages/PhotosUpload.jsx`; backend `services/googlePhotos*.js`
 and the `photo-sources` / `photo-items` routes.
 

@@ -3,6 +3,8 @@
     "title": "Photos",
     "play": "Play slideshow",
     "pause": "Pause slideshow",
+    "previous": "Previous photo",
+    "next": "Next photo",
     "reload": "Reload photos",
     "openSettings": "Photo settings",
     "noPhotos": "No photos available. Add a photo source in settings.",
@@ -14,6 +16,7 @@
     "noSources": "No photo sources configured",
     "photosPerView": "Photos Per View",
     "photoSize": "Photo Size",
+    "photoSizeFilled": "Not used while photos fill the widget. Change that in the Admin Panel, under Dashboard → Widgets.",
     "transitionEffect": "Transition Effect",
     "slideshowSpeed": "Slideshow Speed"
   },
