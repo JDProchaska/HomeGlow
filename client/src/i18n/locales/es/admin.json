@@ -297,6 +297,7 @@
     "overlayDaysPlus_other": "Hoy y los {{count}} días siguientes",
     "overlayWeather": "Clima actual",
     "overlayWeatherHelp": "Usa la ubicación y las unidades de tu widget del clima.",
+    "overlayClock": "Hora actual",
     "layoutHeading": "Diseño de las fotos",
     "layout": {
       "fit": "Ajustar",
