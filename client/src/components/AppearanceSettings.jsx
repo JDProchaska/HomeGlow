@@ -448,6 +448,23 @@ const AppearanceSettings = () => {
         onError={(text) => flash('error', text)}
       />
 
+      <AdminGroup title={t('admin:appearance.dock.heading')}>
+        <AdminRow
+          label={t('admin:appearance.dock.makesRoom')}
+          hint={t('admin:appearance.dock.makesRoomHelp')}
+          under={inheritSwitch('dockMakesRoom')}
+          disabled={locked('dockMakesRoom')}
+          control={(
+            <Switch
+              checked={draft.dockMakesRoom}
+              disabled={locked('dockMakesRoom')}
+              onChange={(e) => updateDraft('dockMakesRoom', e.target.checked)}
+              slotProps={{ input: { 'aria-label': t('admin:appearance.dock.makesRoom') } }}
+            />
+          )}
+        />
+      </AdminGroup>
+
       <AdminFooter>
         {scope === 'device' && (
           <Button variant="outlined" onClick={makeHouseholdDefault} disabled={saving}>

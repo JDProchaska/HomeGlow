@@ -88,6 +88,22 @@ describe('fitGridMetrics with the dock hidden', () => {
   });
 });
 
+describe('fitGridMetrics with the dock drawn over the widgets', () => {
+  const theme = { gap: 16, rowHeight: 100 };
+
+  it('uses the full height, the same whether the dock shows or not', () => {
+    for (const rows of [3, 8, 12, 14]) {
+      const shown = fitGridMetrics(theme, { rows, height: 1080, dockOverlay: true });
+      expect(fitGridMetrics(theme, { rows, height: 1080, dockOverlay: true, dockHidden: true })).toEqual(shown);
+      if (rows === 8) expect(16 + 8 * (shown.rowHeight + 16) - 16).toBeGreaterThan(1040);
+    }
+  });
+
+  it('keeps room below a tab that scrolls', () => {
+    expect(fitGridMetrics(theme, { rows: 14, height: 1080, dockOverlay: true })).toEqual({ ...theme, clearance: 80 });
+  });
+});
+
 describe('layoutRows', () => {
   it('is the lowest edge of any widget', () => {
     expect(layoutRows([{ y: 0, h: 5 }, { y: 4, h: 4 }])).toBe(8);

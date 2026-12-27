@@ -19,7 +19,7 @@ import { DEFAULT_THEME_ID } from './themes.js';
 import { normalizeBackground, normalizeCardOpacity } from './personalize.js';
 
 export const APPEARANCE_SETTING_KEY = 'appearance';
-export const APPEARANCE_FIELDS = ['theme', 'mode', 'colors', 'autoDark', 'background', 'cardOpacity', 'dimming'];
+export const APPEARANCE_FIELDS = ['theme', 'mode', 'colors', 'autoDark', 'background', 'cardOpacity', 'dimming', 'dockMakesRoom'];
 export const MODES = ['light', 'dark', 'auto'];
 
 // Display dimming (see utils/displayDim.js): idle dimming via a CSS brightness
@@ -44,6 +44,8 @@ export const DEFAULT_APPEARANCE = {
   background: { kind: 'none' },
   cardOpacity: 1,
   dimming: { ...DEFAULT_DIMMING },
+  // Off: the dock is drawn over the widgets, which never move for it.
+  dockMakesRoom: false,
 };
 
 // Pre-cascade localStorage keys, and the marker set once they are uploaded.
@@ -94,6 +96,7 @@ const normalizeField = (field, value) => {
   if (field === 'mode') return MODES.includes(value) ? value : undefined;
   if (field === 'background') return normalizeBackground(value);
   if (field === 'cardOpacity') return normalizeCardOpacity(value);
+  if (field === 'dockMakesRoom') return typeof value === 'boolean' ? value : undefined;
   if (!isObject(value)) return undefined;
   if (field === 'dimming') return normalizeDimming(value);
   return field === 'colors' ? normalizeInterfaceColors(value) : normalizeAutoDarkModeSettings(value);
