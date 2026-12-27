@@ -1205,6 +1205,12 @@ const WidgetContainer = ({
             // card color and no resting shadow, which would otherwise draw the
             // rectangle the setting is meant to remove. The selection border stays.
             const restingShadow = widget.transparent ? 'none' : 'var(--hg-frame-shadow)';
+            // An edge-to-edge widget (photos) reaches the frame's edge: no
+            // padding, and no border while it isn't selected.
+            const restingBorder = widget.edgeToEdge ? '0 solid transparent' : '3px solid transparent';
+            // Nor the theme's frame drawing over it. A Stack keeps that for the
+            // other widgets in it.
+            const frameless = widget.edgeToEdge && !widget.id.startsWith('stack-');
             const expandable = canExpand(widget);
             const expandState = expandable && expanded?.id === widget.id ? expanded : null;
             const widgetExpandSize = expandState && (expandState.phase === 'from' || expandState.phase === 'open')
@@ -1316,9 +1322,9 @@ const WidgetContainer = ({
                   width: '100%',
                   height: '100%',
                   position: 'relative',
-                  border: isSelected ? '3px solid var(--accent)' : '3px solid transparent',
+                  border: isSelected ? '3px solid var(--accent)' : restingBorder,
                   borderRadius: 'var(--hg-frame-radius)',
-                  padding: 'var(--hg-frame-inset)',
+                  padding: widget.edgeToEdge ? 0 : 'var(--hg-frame-inset)',
                   backdropFilter: 'var(--hg-frame-backdrop)',
                   transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                   boxShadow: isSelected
@@ -1336,10 +1342,10 @@ const WidgetContainer = ({
                   '@media (hover: hover) and (pointer: fine)': {
                     '&:hover': {
                       border: locked
-                        ? '3px solid transparent'
+                        ? restingBorder
                         : (isSelected
                           ? '3px solid var(--accent)'
-                          : '3px solid rgba(var(--accent-rgb), 0.3)'),
+                          : (widget.edgeToEdge ? restingBorder : '3px solid rgba(var(--accent-rgb), 0.3)')),
                       boxShadow: locked
                         ? restingShadow
                         : (isSelected
@@ -1347,7 +1353,7 @@ const WidgetContainer = ({
                           : 'var(--hg-frame-shadow-hover)'),
                     }
                   },
-                  '&::after': frameDecoration,
+                  '&::after': frameless ? undefined : frameDecoration,
                   // Expanded: lifted out of the grid to the top half or the
                   // whole page. The grid still holds its place, and this is
                   // the same element, so the widget is not reloaded.
@@ -1371,7 +1377,7 @@ const WidgetContainer = ({
                   ...(settling && { transition: 'none !important' }),
                 }}
               >
-                <FrameOrnaments />
+                {!frameless && <FrameOrnaments />}
                 {expandable && (
                   <Box
                     className="expand-controls"

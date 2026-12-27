@@ -27,7 +27,9 @@ const reducedMotion = () => typeof window !== 'undefined'
  * needing attention (`attention`), else `home`. With `rotateSeconds` it
  * turns to the next widget that often instead, while nobody touches it.
  *
- * - items: [{ name, label, content, expandable }] in order
+ * - items: [{ name, label, content, expandable, edgeToEdge }] in order. When
+ *   one is edgeToEdge the frame around the Stack drops its padding, so the
+ *   others get it here instead.
  * - home: the member it shows first (the mode can choose), else the first
  * - returnSeconds: 0 never goes back on its own
  * - rotateSeconds: 0 never turns on its own
@@ -45,6 +47,7 @@ const StackWidget = ({ items, home = null, returnSeconds = 60, rotateSeconds = 0
   const dotsTimer = useRef(null);
   const rootRef = useRef(null);
   const count = items.length;
+  const frameless = items.some((item) => item.edgeToEdge);
   const safeIndex = Math.min(index, Math.max(0, count - 1));
   const safeIndexRef = useRef(safeIndex);
   safeIndexRef.current = safeIndex;
@@ -186,7 +189,14 @@ const StackWidget = ({ items, home = null, returnSeconds = 60, rotateSeconds = 0
             key={item.name}
             aria-hidden={i !== safeIndex}
             inert={i !== safeIndex}
-            sx={{ width: `${100 / count}%`, height: '100%', flex: 'none', position: 'relative', overflow: 'hidden' }}
+            sx={{
+              width: `${100 / count}%`,
+              height: '100%',
+              flex: 'none',
+              position: 'relative',
+              overflow: 'hidden',
+              ...(frameless && !item.edgeToEdge && { border: '3px solid transparent', padding: 'var(--hg-frame-inset)' }),
+            }}
           >
             {withProps(item.content, {
               isActive: isActive && i === safeIndex,

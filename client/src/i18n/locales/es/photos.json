@@ -3,6 +3,8 @@
     "title": "Fotos",
     "play": "Reproducir presentación",
     "pause": "Pausar presentación",
+    "previous": "Foto anterior",
+    "next": "Foto siguiente",
     "reload": "Recargar fotos",
     "openSettings": "Ajustes de fotos",
     "noPhotos": "No hay fotos disponibles. Añade una fuente de fotos en los ajustes.",
@@ -14,6 +16,7 @@
     "noSources": "No hay fuentes de fotos configuradas",
     "photosPerView": "Fotos por vista",
     "photoSize": "Tamaño de la foto",
+    "photoSizeFilled": "No se usa mientras las fotos llenan el widget. Cámbialo en Panel de administración → Panel → Widgets.",
     "transitionEffect": "Efecto de transición",
     "slideshowSpeed": "Velocidad del pase de diapositivas"
   },
