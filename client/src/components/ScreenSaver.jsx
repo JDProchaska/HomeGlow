@@ -358,13 +358,14 @@ const ScreenSaver = ({
         </>
       )}
 
-      {/* Calendar and weather in the corner (issue #190). Pointer events pass
+      {/* Clock, calendar and weather in the corner (issue #190). Pointer events pass
           straight through, so a tap anywhere still exits. */}
-      {(overlay?.calendar || overlay?.weather) && (
+      {(overlay?.calendar || overlay?.weather || overlay?.clock) && (
         <ScreensaverOverlay
           showCalendar={!!overlay.calendar}
           calendarDays={overlay.calendarDays}
           showWeather={!!overlay.weather}
+          showClock={!!overlay.clock}
           tabs={tabs}
           driftStep={collage || coffeeTable ? step : currentIndex}
         />

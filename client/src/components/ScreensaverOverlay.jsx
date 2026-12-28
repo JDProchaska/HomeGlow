@@ -76,7 +76,45 @@ const startOfKey = (key) => {
 
 const textShadow = '0 1px 2px var(--hg-black-90), 0 0 10px var(--hg-black-70), 0 0 22px var(--hg-black-30)';
 
-const ScreensaverOverlay = ({ showCalendar, calendarDays, showWeather, tabs, driftStep = 0 }) => {
+const MINUTE_MS = 60 * 1000;
+
+// The time of day. Its own component, so the minute turning over redraws this
+// line and not the agenda and weather beside it.
+const OverlayClock = () => {
+  const pageVisible = usePageVisibility();
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    if (!pageVisible) return undefined;
+    let timer;
+    const tick = () => {
+      setNow(new Date());
+      // Aim at the next minute each time: a plain interval would run up to a
+      // minute behind the wall clock, depending on when the screensaver began.
+      timer = setTimeout(tick, MINUTE_MS - (Date.now() % MINUTE_MS));
+    };
+    tick();
+    return () => clearTimeout(timer);
+  }, [pageVisible]);
+
+  return (
+    <Box
+      data-testid="screensaver-clock"
+      sx={{
+        fontSize: '4.2em',
+        fontWeight: 200,
+        lineHeight: 1,
+        letterSpacing: '-0.02em',
+        fontVariantNumeric: 'tabular-nums',
+        whiteSpace: 'nowrap',
+      }}
+    >
+      {formatTime(now)}
+    </Box>
+  );
+};
+
+const ScreensaverOverlay = ({ showCalendar, calendarDays, showWeather, showClock, tabs, driftStep = 0 }) => {
   const { t, i18n } = useTranslation(['common', 'calendar', 'weather']);
   const pageVisible = usePageVisibility();
   const [todayKey, setTodayKey] = useState(() => localDateKey(new Date()));
@@ -137,7 +175,7 @@ const ScreensaverOverlay = ({ showCalendar, calendarDays, showWeather, tabs, dri
   }, [showCalendar, events, todayKey, calendarDays]);
 
   const hasWeather = showWeather && weather?.current;
-  if (!hasWeather && !agenda) return null;
+  if (!showClock && !hasWeather && !agenda) return null;
 
   const dayLabel = (key) => {
     if (key === todayKey) return t('common:screensaverOverlay.today');
@@ -203,6 +241,8 @@ const ScreensaverOverlay = ({ showCalendar, calendarDays, showWeather, tabs, dri
             zIndex: -1,
           }}
         />
+        {showClock && <OverlayClock />}
+
         {current && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '0.6em' }}>
             <ConditionIcon sx={{ fontSize: '2.6em', opacity: 0.9, filter: 'drop-shadow(0 1px 3px var(--hg-black-70))' }} />

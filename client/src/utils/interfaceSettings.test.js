@@ -187,17 +187,20 @@ describe('normalizeScreensaverSettings — photo overlay (issue #190)', () => {
         const settings = normalizeScreensaverSettings({ enabled: true, mode: 'photos' });
         expect(settings.overlayCalendar).toBe(false);
         expect(settings.overlayWeather).toBe(false);
+        expect(settings.overlayClock).toBe(false);
         expect(settings.overlayCalendarDays).toBe(1);
         expect(DEFAULT_SCREENSAVER_SETTINGS.overlayCalendar).toBe(false);
     });
 
     it('accepts only a literal true for the toggles', () => {
         for (const value of ['true', 1, 'yes', {}]) {
-            const settings = normalizeScreensaverSettings({ overlayCalendar: value, overlayWeather: value });
+            const settings = normalizeScreensaverSettings({ overlayCalendar: value, overlayWeather: value, overlayClock: value });
             expect(settings.overlayCalendar).toBe(false);
             expect(settings.overlayWeather).toBe(false);
+            expect(settings.overlayClock).toBe(false);
         }
         expect(normalizeScreensaverSettings({ overlayWeather: true }).overlayWeather).toBe(true);
+        expect(normalizeScreensaverSettings({ overlayClock: true }).overlayClock).toBe(true);
     });
 
     it('clamps the day window to today through a full week', () => {

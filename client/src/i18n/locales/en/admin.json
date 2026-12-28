@@ -297,6 +297,7 @@
     "overlayDaysPlus_other": "Today and the next {{count}} days",
     "overlayWeather": "Current weather",
     "overlayWeatherHelp": "Uses the location and units from your weather widget.",
+    "overlayClock": "Current time",
     "layoutHeading": "Photo layout",
     "layout": {
       "fit": "Fit",

@@ -622,6 +622,9 @@ calculation); `server/services/homeAssistant.js` for the connection.
     or places.
   - **Uploaded photos:** none, because they're resized in the browser before
     upload, which drops the camera's data.
+- **Show on photos:** the current time, the weather and the calendar agenda can
+  each be drawn in the corner of the slideshow, all off by default
+  (`ScreensaverOverlay.jsx`).
 - **Press and hold a photo** (any layout, touch or mouse) to see it large with
   its details while the slideshow waits. A tap puts it back, and it goes back
   by itself after 20 seconds; that tap doesn't end the screensaver

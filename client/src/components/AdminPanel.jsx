@@ -3346,6 +3346,16 @@ const AdminPanel = ({ setWidgetSettings, onPluginsChanged, onTabsChanged, onRequ
                         />
                       )}
                     />
+                    <AdminRow
+                      label={t('admin:screensaver.overlayClock')}
+                      control={(
+                        <Switch
+                          checked={screensaverSettings.overlayClock === true}
+                          onChange={(e) => setScreensaverSettings(prev => ({ ...prev, overlayClock: e.target.checked }))}
+                          slotProps={{ input: { 'aria-label': t('admin:screensaver.overlayClock') } }}
+                        />
+                      )}
+                    />
                   </AdminGroup>
                 )}
 

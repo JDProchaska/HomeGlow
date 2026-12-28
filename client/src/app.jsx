@@ -3179,6 +3179,7 @@ const App = () => {
                 calendar: screensaverSettings.overlayCalendar,
                 calendarDays: screensaverSettings.overlayCalendarDays,
                 weather: screensaverSettings.overlayWeather,
+                clock: screensaverSettings.overlayClock,
               }}
             />
           )}
